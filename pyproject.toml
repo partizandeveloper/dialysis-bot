@@ -1,0 +1,19 @@
+[project]
+name = "dialysis-bot"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "aiogram>=3.31.0",
+    "aiosqlite>=0.22.1",
+    "alembic>=1.19.2",
+    "fastapi>=0.141.1",
+    "fastapi-storages>=0.5.0",
+    "itsdangerous>=2.2.0",
+    "pydantic-settings>=2.15.0",
+    "python-multipart>=0.0.32",
+    "sqladmin>=0.31.1",
+    "sqlalchemy>=2.0",
+    "uvicorn[standard]>=0.52.4",
+]

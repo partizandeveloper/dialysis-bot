@@ -1,0 +1,65 @@
+{% extends "sqladmin/layout.html" %}
+{% block content %}
+<div class="col-12">
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">{{ "ویرایش محتوا" if content_id else "افزودن محتوا" }}</h3>
+    </div>
+    <div class="card-body border-bottom py-3">
+      {% if error %}
+      <div class="alert alert-danger" role="alert">{{ error }}</div>
+      {% endif %}
+      <form method="POST" enctype="multipart/form-data" dir="rtl">
+        <fieldset class="form-fieldset">
+          <div class="mb-3">
+            <label class="form-label">دسته</label>
+            <select name="category_id" class="form-select" required>
+              <option value="">— انتخاب کنید —</option>
+              {% for id, label in category_options %}
+              <option value="{{ id }}" {% if values.category_id == id %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">متن (اختیاری)</label>
+            <textarea name="text_body" class="form-control" rows="4">{{ values.text_body }}</textarea>
+          </div>
+
+          {% for kind, field_name, label in media_fields %}
+          <div class="mb-3">
+            <label class="form-label">{{ label }} (اختیاری)</label>
+            {% set current_file = existing_files.get(kind) %}
+            {% if current_file %}
+            <div class="mb-1 text-secondary">فایل فعلی: {{ current_file }}</div>
+            {% endif %}
+            <input type="file" name="file_{{ field_name }}" class="form-control">
+            {% if current_file %}
+            <div class="form-check mt-1">
+              <input class="form-check-input" type="checkbox" name="remove_{{ field_name }}" id="remove_{{ field_name }}">
+              <label class="form-check-label" for="remove_{{ field_name }}">حذف {{ label }} فعلی</label>
+            </div>
+            {% endif %}
+          </div>
+          {% endfor %}
+
+          <div class="mb-3">
+            <label class="form-label">ترتیب نمایش</label>
+            <input type="number" name="sort_order" class="form-control" value="{{ values.sort_order }}">
+            <small class="form-hint">عدد کوچک‌تر بالاتر نمایش داده می‌شود.</small>
+          </div>
+
+          <div class="mb-3">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" name="is_active" id="is_active" {% if values.is_active %}checked{% endif %}>
+              <label class="form-check-label" for="is_active">فعال (در ربات نمایش داده شود)</label>
+            </div>
+          </div>
+        </fieldset>
+
+        <button type="submit" class="btn btn-primary">ذخیره</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

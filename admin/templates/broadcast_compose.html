@@ -1,0 +1,114 @@
+{% extends "sqladmin/layout.html" %}
+{% block content %}
+<div class="col-12">
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">ارسال پیام همگانی</h3>
+    </div>
+    <div class="card-body border-bottom py-3">
+      {% if error %}
+      <div class="alert alert-danger" role="alert">{{ error }}</div>
+      {% endif %}
+      <form method="POST" enctype="multipart/form-data" dir="rtl">
+        <fieldset class="form-fieldset">
+          <div class="mb-3">
+            <label class="form-label">متن پیام (اختیاری)</label>
+            <textarea name="text_body" class="form-control" rows="4">{{ values.text_body }}</textarea>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">عکس (اختیاری)</label>
+            <input type="file" name="file_photo" class="form-control">
+            <input type="text" name="caption_photo" class="form-control mt-1" placeholder="توضیح کوتاه برای عکس (اختیاری)">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">فیلم (اختیاری)</label>
+            <input type="file" name="file_video" class="form-control">
+            <input type="text" name="caption_video" class="form-control mt-1" placeholder="توضیح کوتاه برای فیلم (اختیاری)">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">فایل صوتی (اختیاری)</label>
+            <input type="file" name="file_audio" class="form-control">
+            <input type="text" name="caption_audio" class="form-control mt-1" placeholder="توضیح کوتاه برای فایل صوتی (اختیاری)">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">دکمه‌ها (اختیاری)</label>
+            <div class="form-hint mb-2">
+              اگر می‌خواهید زیر پیام چند دکمه نمایش داده شود (مثلاً برای یک سؤال با گزینه‌های «درست بود» / «غلط بود»)، برای هر دکمه هم متن روی دکمه و هم متنی که با لمس آن دکمه به کاربر نشان داده می‌شود را وارد کنید.
+            </div>
+            <div id="buttons-list">
+              {% for button in values.buttons %}
+              <div class="row g-2 mb-2 button-row">
+                <div class="col-5">
+                  <input type="text" name="button_label" class="form-control" placeholder="متن دکمه (مثلاً: درست بود)" value="{{ button.label }}">
+                </div>
+                <div class="col-6">
+                  <input type="text" name="button_response" class="form-control" placeholder="متنی که با لمس دکمه نمایش داده می‌شود" value="{{ button.response_text }}">
+                </div>
+                <div class="col-1">
+                  <button type="button" class="btn btn-outline-danger w-100 remove-button-row">حذف</button>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+            <button type="button" id="add-button-row" class="btn btn-outline-secondary btn-sm">+ افزودن دکمه</button>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">مخاطبان</label>
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="target" id="target-all" value="all" {% if values.target != 'subset' %}checked{% endif %}>
+              <label class="form-check-label" for="target-all">همه‌ی اعضا</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="target" id="target-subset" value="subset" {% if values.target == 'subset' %}checked{% endif %}>
+              <label class="form-check-label" for="target-subset">فقط اعضای انتخاب‌شده</label>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">انتخاب اعضا (فقط برای «اعضای انتخاب‌شده»)</label>
+            <div style="max-height: 300px; overflow-y: auto; border: 1px solid var(--tblr-border-color); border-radius: 4px; padding: .5rem;">
+              {% for user in users %}
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="user_ids" id="user-{{ user.id }}" value="{{ user.id }}">
+                <label class="form-check-label" for="user-{{ user.id }}">
+                  {{ user.first_name or "" }} {{ user.last_name or "" }}
+                  {% if user.username %}(@{{ user.username }}){% endif %}
+                </label>
+              </div>
+              {% else %}
+              <p class="text-secondary mb-0">هنوز هیچ کاربری با ربات /start نزده است.</p>
+              {% endfor %}
+            </div>
+          </div>
+        </fieldset>
+
+        <button type="submit" class="btn btn-primary">ارسال پیام همگانی</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.getElementById("add-button-row").addEventListener("click", function () {
+    var list = document.getElementById("buttons-list");
+    var row = document.createElement("div");
+    row.className = "row g-2 mb-2 button-row";
+    row.innerHTML =
+      '<div class="col-5"><input type="text" name="button_label" class="form-control" placeholder="متن دکمه (مثلاً: درست بود)"></div>' +
+      '<div class="col-6"><input type="text" name="button_response" class="form-control" placeholder="متنی که با لمس دکمه نمایش داده می‌شود"></div>' +
+      '<div class="col-1"><button type="button" class="btn btn-outline-danger w-100 remove-button-row">حذف</button></div>';
+    list.appendChild(row);
+  });
+
+  document.getElementById("buttons-list").addEventListener("click", function (event) {
+    if (event.target.classList.contains("remove-button-row")) {
+      event.target.closest(".button-row").remove();
+    }
+  });
+</script>
+{% endblock %}
