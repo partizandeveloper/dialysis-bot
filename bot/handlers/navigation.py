@@ -114,7 +114,7 @@ async def render_category(
             result = await session.execute(
                 select(Category)
                 .options(selectinload(Category.parent))
-                .where(Category.id == category_id)
+                .where(Category.id == category_id, Category.is_active.is_(True))
             )
             category = result.scalar_one_or_none()
             if category is None:
@@ -187,7 +187,9 @@ async def send_content(callback: CallbackQuery) -> None:
 
     async with async_session() as session:
         result = await session.execute(
-            select(Content).options(selectinload(Content.media)).where(Content.id == content_id)
+            select(Content)
+            .options(selectinload(Content.media))
+            .where(Content.id == content_id, Content.is_active.is_(True))
         )
         content = result.scalar_one_or_none()
         if content is None:

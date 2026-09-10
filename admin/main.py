@@ -1,5 +1,4 @@
 from fastapi import FastAPI
-from fastapi.staticfiles import StaticFiles
 from sqladmin import Admin
 
 from admin.auth import AdminAuth
@@ -14,7 +13,6 @@ from app.db import engine
 app = FastAPI(title="پنل مدیریت ربات آموزش دیالیز")
 
 settings.media_root.mkdir(parents=True, exist_ok=True)
-app.mount("/media", StaticFiles(directory=str(settings.media_root)), name="media")
 
 admin = Admin(
     app,
