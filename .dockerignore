@@ -1,0 +1,10 @@
+.venv
+.git
+.claude
+__pycache__
+*.pyc
+.env
+dialysis.db
+dialysis.db-shm
+dialysis.db-wal
+media/
