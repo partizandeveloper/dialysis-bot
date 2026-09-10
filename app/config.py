@@ -14,6 +14,10 @@ class Settings(BaseSettings):
     admin_username: str
     admin_password: str
     secret_key: str
+    # Set true once the admin panel is served over HTTPS: it adds the `Secure`
+    # flag to the login cookie so the browser never sends it over plain HTTP.
+    # Must stay false for local development, which runs on http://127.0.0.1.
+    admin_cookie_secure: bool = False
 
     media_root: Path = Path("./media")
 

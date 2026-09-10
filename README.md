@@ -19,12 +19,16 @@ copy .env.example .env
 - `BALE_BOT_TOKEN` — توکنی که از بله گرفتید.
 - `ADMIN_USERNAME` / `ADMIN_PASSWORD` — نام‌کاربری و رمز ورود پنل ادمین.
 - `SECRET_KEY` — یک رشته‌ی تصادفی دلخواه (برای امنیت نشست‌های پنل ادمین).
+- `ADMIN_COOKIE_SECURE` — روی سیستم خودتان `false` بماند؛ روی سرور، وقتی پنل پشت HTTPS قرار گرفت، `true` شود.
 
-سپس دیتابیس را بسازید:
+سپس دیتابیس را بسازید و محتوای آموزشی اولیه را وارد کنید:
 
 ```powershell
 uv run alembic upgrade head
+uv run python scripts/seed_content.py
 ```
+
+اسکریپت دوم ۱۱ دسته و ۴۷ درس را از `data/content_seed.json` وارد می‌کند و اگر دیتابیس از قبل دسته‌بندی داشته باشد، به آن دست نمی‌زند.
 
 ## اجرا
 

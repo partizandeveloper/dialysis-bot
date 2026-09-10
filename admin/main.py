@@ -19,7 +19,9 @@ admin = Admin(
     engine,
     title="پنل مدیریت ربات دیالیز",
     templates_dir="admin/templates",
-    authentication_backend=AdminAuth(secret_key=settings.secret_key),
+    authentication_backend=AdminAuth(
+        secret_key=settings.secret_key, https_only=settings.admin_cookie_secure
+    ),
 )
 
 admin.add_view(CategoryAdmin)
