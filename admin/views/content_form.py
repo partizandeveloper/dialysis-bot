@@ -81,7 +81,9 @@ class ContentFormView(BaseView):
             content: Content | None = None
             existing_media: dict[MediaKind, ContentMedia] = {}
             existing_files: dict[MediaKind, str] = {}
-            values = {"category_id": None, "text_body": "", "sort_order": 0, "is_active": True}
+            values = {
+                "title": "", "category_id": None, "text_body": "", "sort_order": 0, "is_active": True
+            }
 
             if content_id is not None:
                 result = await session.execute(
@@ -97,6 +99,7 @@ class ContentFormView(BaseView):
                 existing_media = {m.kind: m for m in content.media}
                 existing_files = {kind: m.file.name for kind, m in existing_media.items()}
                 values = {
+                    "title": content.title or "",
                     "category_id": content.category_id,
                     "text_body": content.text_body or "",
                     "sort_order": content.sort_order,
@@ -109,6 +112,7 @@ class ContentFormView(BaseView):
                 )
 
             form = await request.form()
+            title = (form.get("title") or "").strip() or None
             category_id_raw = form.get("category_id")
             text_body = (form.get("text_body") or "").strip() or None
             sort_order_raw = form.get("sort_order") or "0"
@@ -116,6 +120,7 @@ class ContentFormView(BaseView):
 
             # Re-render with what the admin actually typed if something fails.
             values = {
+                "title": title or "",
                 "category_id": int(category_id_raw) if category_id_raw else None,
                 "text_body": text_body or "",
                 "sort_order": sort_order_raw,
@@ -123,8 +128,11 @@ class ContentFormView(BaseView):
             }
 
             error = None
+            if not title:
+                error = "عنوان الزامی است."
+
             category_id = int(category_id_raw) if category_id_raw else None
-            if category_id is None or category_id not in by_id:
+            if error is None and (category_id is None or category_id not in by_id):
                 error = "انتخاب دسته الزامی است."
 
             try:
@@ -135,11 +143,12 @@ class ContentFormView(BaseView):
 
             if error is None:
                 if content is None:
-                    content = Content(category_id=category_id, text_body=text_body)
+                    content = Content(category_id=category_id, title=title, text_body=text_body)
                     session.add(content)
                     await session.flush()
                 else:
                     content.category_id = category_id
+                    content.title = title
                     content.text_body = text_body
                 content.sort_order = sort_order
                 content.is_active = is_active

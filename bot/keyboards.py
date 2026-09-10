@@ -4,7 +4,6 @@ from aiogram.utils.keyboard import InlineKeyboardBuilder
 from app.models import BroadcastButton, Category, Content
 from bot import texts
 
-FOLDER_ICON = "📁"
 ITEM_ICON = "📄"
 
 
@@ -28,7 +27,7 @@ def category_kb(
     screen, so both buttons would be redundant."""
     builder = InlineKeyboardBuilder()
     for category in categories:
-        builder.button(text=f"{FOLDER_ICON} {category.title}", callback_data=f"cat:{category.id}")
+        builder.button(text=category.title, callback_data=f"cat:{category.id}")
     builder.adjust(1)
     if show_nav:
         for row in _nav_rows(back_target):

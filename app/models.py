@@ -115,6 +115,7 @@ class Content(Base):
     category_id: Mapped[int] = mapped_column(
         ForeignKey("categories.id", ondelete="RESTRICT")
     )
+    title: Mapped[str | None] = mapped_column(default=None)
     text_body: Mapped[str | None] = mapped_column(Text, default=None)
     sort_order: Mapped[int] = mapped_column(default=0)
     is_active: Mapped[bool] = mapped_column(default=True)
@@ -140,6 +141,8 @@ class Content(Base):
         touch `self.media`: this runs in places (like SQLAdmin's FK-dropdown
         population) where that relationship isn't eagerly loaded, and a lazy
         load there fails outside the request's async context."""
+        if self.title:
+            return self.title
         if self.text_body:
             return self.text_body[:40]
         return f"آیتم #{self.id}"

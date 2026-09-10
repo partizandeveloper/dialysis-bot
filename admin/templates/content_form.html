@@ -12,6 +12,12 @@
       <form method="POST" enctype="multipart/form-data" dir="rtl">
         <fieldset class="form-fieldset">
           <div class="mb-3">
+            <label class="form-label">عنوان</label>
+            <input type="text" name="title" class="form-control" value="{{ values.title }}" placeholder="مثلاً: پتاسیم؛ ماده‌ای که باید جدی بگیرید" required>
+            <small class="form-hint">همین متن روی دکمه‌ی ربات و در فهرست پنل نشان داده می‌شود.</small>
+          </div>
+
+          <div class="mb-3">
             <label class="form-label">دسته</label>
             <select name="category_id" class="form-select" required>
               <option value="">— انتخاب کنید —</option>
