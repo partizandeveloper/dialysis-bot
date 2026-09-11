@@ -2,6 +2,10 @@ FROM python:3.12-slim
 
 WORKDIR /app
 
+# pypi.org is unreliable from Iranian datacenters; use Liara's mirror instead.
+ENV PIP_INDEX_URL=https://package-mirror.liara.ir/repository/pypi/simple/
+ENV UV_INDEX_URL=https://package-mirror.liara.ir/repository/pypi/simple/
+
 RUN pip install --no-cache-dir uv
 
 COPY pyproject.toml uv.lock ./
