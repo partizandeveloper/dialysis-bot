@@ -1,66 +1,81 @@
-# ربات آموزشی بیماران دیالیز (بله)
+# Dialysis Education Bot
 
-ربات آموزشی برای پیام‌رسان بله + پنل مدیریت وب برای مدیریت دسته‌بندی‌ها، محتوا و ارسال پیام همگانی.
+A Persian-language educational chatbot for people receiving dialysis, with a web admin panel for managing lessons, categories, and broadcasts. The bot defaults to Bale and can be configured to use the Telegram Bot API.
 
-## پیش‌نیازها
+## Requirements
 
-- [uv](https://docs.astral.sh/uv/) نصب باشد.
-- یک اکانت بله و یک **توکن ربات**. برای گرفتن توکن باید از داخل خود بله یک ربات جدید بسازید (مشابه BotFather در تلگرام) — این مرحله را باید خودتان انجام دهید.
+- Python 3.12 or later and [uv](https://docs.astral.sh/uv/).
+- A bot token from Telegram or Bale.
 
-## نصب
+## Local setup
+
+From the repository root, install the dependencies and create your local configuration.
 
 ```powershell
 uv sync
-copy .env.example .env
+Copy-Item .env.example .env
 ```
 
-سپس `.env` را باز کنید و مقادیر زیر را پر کنید:
+In `.env`, set `ADMIN_USERNAME` and `ADMIN_PASSWORD` for the admin panel and use a long random value for `SECRET_KEY`. Keep `ADMIN_COOKIE_SECURE=false` for local HTTP. Set it to `true` when the admin panel is served over HTTPS. Keep `.env` and your bot token private.
 
-- `BALE_BOT_TOKEN` — توکنی که از بله گرفتید.
-- `ADMIN_USERNAME` / `ADMIN_PASSWORD` — نام‌کاربری و رمز ورود پنل ادمین.
-- `SECRET_KEY` — یک رشته‌ی تصادفی دلخواه (برای امنیت نشست‌های پنل ادمین).
-- `ADMIN_COOKIE_SECURE` — روی سیستم خودتان `false` بماند؛ روی سرور، وقتی پنل پشت HTTPS قرار گرفت، `true` شود.
+### Connect to Telegram
 
-سپس دیتابیس را بسازید و محتوای آموزشی اولیه را وارد کنید:
+1. Open [@BotFather](https://t.me/BotFather) in Telegram and send `/newbot`. Follow the prompts to choose a display name and username, then copy the bot token. See [Telegram's bot creation guide](https://core.telegram.org/bots/features#creating-a-new-bot).
+2. Set these values in the same `.env` file. Replace the placeholder with the BotFather token. The project uses the existing `BALE_` setting names for both platforms.
+
+   ```dotenv
+   BALE_BOT_TOKEN=YOUR_BOTFATHER_TOKEN
+   BALE_API_BASE=https://api.telegram.org
+   ```
+
+3. If you already run a Bale instance, give Telegram its own database so each platform has its own subscriber list. For local SQLite, set `DATABASE_URL=sqlite+aiosqlite:///./dialysis-telegram.db` for the Telegram instance before running migrations.
+4. Initialize the database and run the bot as shown below. Open your new bot's chat in Telegram and send `/start`. It should reply with the Persian lesson menu. Keep one polling process running per token. If the token was previously used with a webhook, remove the webhook before starting polling. See [Telegram's polling documentation](https://core.telegram.org/bots/api#getupdates).
+
+The bot and the admin panel must use the same settings for a given instance because the admin panel uses them to send broadcasts.
+
+### Connect to Bale
+
+Create a bot in Bale and put its token in `BALE_BOT_TOKEN`. Omit `BALE_API_BASE` to use the default Bale endpoint, `https://tapi.bale.ai`. After starting the bot, open its chat in Bale and send `/start`.
+
+### Initialize the database
 
 ```powershell
 uv run alembic upgrade head
 uv run python scripts/seed_content.py
 ```
 
-اسکریپت دوم ۱۱ دسته و ۴۷ درس را از `data/content_seed.json` وارد می‌کند و اگر دیتابیس از قبل دسته‌بندی داشته باشد، به آن دست نمی‌زند.
+The seed script imports 11 categories and 47 lessons from [`data/content_seed.json`](data/content_seed.json). It skips any database that already has categories.
 
-## اجرا
+### Run the bot and admin panel
 
-دو ترمینال جدا لازم است (هر دو پروسه هم‌زمان روی یک دیتابیس کار می‌کنند):
+Open two terminals in the repository root. Both processes use the same database and media directory.
 
-**ترمینال ۱ — ربات:**
+**Terminal 1 · Bot**
+
 ```powershell
 uv run python -m bot.main
 ```
 
-**ترمینال ۲ — پنل ادمین:**
+**Terminal 2 · Admin panel**
+
 ```powershell
 uv run uvicorn admin.main:app --reload
 ```
 
-سپس پنل ادمین را در مرورگر باز کنید: http://127.0.0.1:8000/admin و با `ADMIN_USERNAME`/`ADMIN_PASSWORD` وارد شوید.
+Open the [local admin panel](http://127.0.0.1:8000/admin) and sign in with `ADMIN_USERNAME` and `ADMIN_PASSWORD`.
 
-## استفاده
+## Manage lessons and broadcasts
 
-1. در پنل ادمین، از منوی «دسته‌بندی‌ها» چند دسته و زیردسته بسازید (فیلد «دسته‌ی والد» را برای زیردسته‌ها پر کنید).
-2. برای هر دسته‌ی برگ (بدون زیردسته)، از منوی «افزودن/ویرایش محتوا» یک یا چند «آیتم» بسازید. همه‌چیز در یک صفحه است: دسته را انتخاب کنید، متن دلخواه بنویسید (اختیاری)، و اگر می‌خواهید عکس/فیلم/فایل صوتی هم اضافه کنید (هرکدام اختیاری و حداکثر یکی از هر نوع) در همان فرم آپلود کنید. یعنی یک آیتم می‌تواند فقط متن ساده باشد، یا ترکیبی از متن + عکس + فیلم + صوت. برای ویرایش بعدی، از لیست «محتواها» روی لینک «ویرایش» هر ردیف بزنید.
-3. در بله به ربات پیام `/start` بدهید و از دکمه‌ی «📚 آموزش‌ها» درخت دسته‌بندی را طی کنید.
-4. برای پیام همگانی، از منوی «ارسال پیام همگانی» متن دلخواه بنویسید (اختیاری) و اگر می‌خواهید عکس/فیلم/فایل صوتی هم اضافه کنید (هرکدام اختیاری و حداکثر یکی از هر نوع، قابل ترکیب با متن)، همان‌جا آپلود کنید — دقیقاً مثل فرم محتوا. در همان صفحه می‌توانید هر تعداد «دکمه» هم زیر پیام اضافه کنید: برای هر دکمه یک متن روی دکمه (مثلاً «درست بود») و یک متن پاسخ بنویسید که با لمس همان دکمه به‌صورت پاپ‌آپ به کاربر نشان داده می‌شود (مثل یک سؤال چندگزینه‌ای با بازخورد فوری). سپس مخاطبان (همه یا اعضای انتخاب‌شده) را مشخص کنید و ارسال کنید. پیشرفت ارسال در «تاریخچه‌ی پیام‌های همگانی» قابل مشاهده است.
+1. In the admin panel, create categories and select a parent when creating a subcategory.
+2. Add lessons to categories with no subcategories. Each lesson can contain text, a photo, a video, and an audio file. Use the edit link in the content list to update an existing lesson.
+3. Send `/start` in your bot's chat to open the lesson menu and browse categories.
+4. To send a broadcast, compose a message with text, media, or both. You can add buttons that show a custom pop-up response when tapped. Send to all subscribers or a selected group, then track delivery in the broadcast history.
 
-## محدودیت‌های شناخته‌شده‌ی فاز ۱
+## Current limitations
 
-- **بدون ویجت درخت واقعی در پنل ادمین**: دسته‌بندی‌ها به‌صورت لیست تخت با ستون «مسیر کامل» و فیلتر بر اساس دسته‌ی والد مدیریت می‌شوند، نه با کشیدن‌و‌رهاکردن. یک ویجت درخت واقعی می‌تواند فاز بعدی باشد.
-- **ارسال پیام همگانی قابل ازسرگیری نیست**: اگر پروسه‌ی پنل ادمین وسط ارسال یک پیام همگانی ری‌استارت شود، ارسال همان‌جا متوقف می‌ماند (برای حجم کم فاز ۱ مشکلی ایجاد نمی‌کند).
-- **فقط یک حساب ادمین** (از طریق `.env`) — چند ادمین/نقش‌بندی در آینده قابل اضافه شدن است.
-- **فقط اجرای محلی با polling** — بدون webhook/دامنه. برای انتشار واقعی روی سرور، تنظیم webhook یک فاز جداست.
-- **حذف دسته‌بندی**: حذف یک دسته‌ای که هنوز زیردسته یا محتوا دارد رد می‌شود (باید ابتدا آن‌ها را خالی/جابه‌جا کنید) — این عمدی است تا مدیر به‌اشتباه یک زیردرخت کامل را پاک نکند.
-- **فایل‌های جایگزین‌شده روی دیسک باقی می‌مانند**: اگر عکس یک آیتم را با عکس جدید عوض کنید یا حذفش کنید، ردیف دیتابیس درست به‌روز می‌شود ولی فایل قدیمی در پوشه‌ی `media/` می‌ماند (فقط فضای دیسک می‌گیرد، مشکلی ایجاد نمی‌کند).
-- **هر آیتم حداکثر یک عکس، یک فیلم و یک صوت** دارد (نه چند عکس در یک آیتم) — این محدودیت عمدی است تا فرم ساده بماند؛ برای چند عکس می‌توان چند آیتم ساخت.
-- **کپشن جداگانه برای هر فایل وجود ندارد**؛ متن خود آیتم نقش توضیح را دارد.
-- **ارسال عکس/فیلم/صوت از مسیر خودِ aiogram کار نمی‌کند** و پروژه برای این کار از `bot/media.py` استفاده می‌کند (توضیح کامل داخل همان فایل). اگر بعداً جای دیگری فایلی به بله فرستادید، حتماً از همان تابع `send_media` استفاده کنید، نه از `bot.send_photo` و مشابه آن.
+- The admin panel lists categories with their full paths and supports filtering by parent. Empty a category of subcategories and lessons before deleting it.
+- An admin restart interrupts an in-progress broadcast. Interrupted broadcasts require manual follow-up.
+- One administrator account is configured through `.env`.
+- The bot uses long polling. Webhook deployment is outside the current setup.
+- Lessons support up to one file per media type. The lesson text provides the description for its attachments. Replaced or removed files remain under `media/`.
+- Use [`send_media`](bot/media.py) for uploads. It handles the multipart format required by Bale and attaches keyboards in a separate API call.
